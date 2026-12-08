@@ -11,6 +11,7 @@ var sheet = document.getElementById("sheet");
 if (role === "sender") {
 	var countEl = document.getElementById("count");
 
+	
 	function show(count) {
 		countEl.textContent = count;
 		sheet.textContent = count;
@@ -18,13 +19,17 @@ if (role === "sender") {
 
 	show(0);
 
+	// when the user touches the screen, count the number of fingers
 	function onTouch(e) {
 		var count = e.touches.length;
 
 		// [who, fingers]
 		var data = [id, count];
 
+		// publish the data to the channel
 		channel.publish("data", data);
+
+		// update the display
 		show(count);
 	}
 
@@ -35,12 +40,15 @@ if (role === "sender") {
 
 // receiver keeps the latest array from each sender inside one array
 if (role === "receiver") {
+
+	// create an array to store the latest data from each sender
 	var all = [[], []];
 
 	var aEl = document.getElementById("a");
 	var bEl = document.getElementById("b");
 
 	function render() {
+		// get the latest number of fingers from each sender
 		var a = all[0][1];
 		var b = all[1][1];
 
@@ -52,12 +60,15 @@ if (role === "receiver") {
 		var numbers = [];
 		if (a !== undefined) numbers.push(a);
 		if (b !== undefined) numbers.push(b);
+
+		// display the numbers on the screen / sheet
 		sheet.innerHTML = numbers.join("<br>");
 	}
 
 	render();
 
 	channel.subscribe("data", function (msg) {
+		// get the data from the message
 		var data = msg.data;
 		if (!Array.isArray(data)) return;
 
@@ -65,6 +76,7 @@ if (role === "receiver") {
 		var index = Number(data[0]) - 1;
 		if (index !== 0 && index !== 1) return;
 
+		// update the array with the latest data
 		all[index] = data;
 		render();
 	});
