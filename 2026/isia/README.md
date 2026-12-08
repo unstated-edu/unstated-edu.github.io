@@ -43,7 +43,7 @@ Ogni giorno lavorerete all'interno dello stesso framework, ma su un tema diverso
 | 1 | Griglia | Somma (A + B) | Due smartphone + laptop | Sensori |
 | 2 | Variable font | Sottrazione (A − B) | Due smartphone + laptop | Computer vision (AI) |
 | 3 | Forme | Moltiplicazione (A × B) | Due smartphone + laptop | Computer vision (AI) + sensori |
-| 4 | Griglia + variable font + forme | Divisione (A ÷ B) | Due smartphone + laptop | Computer vision (AI) + sensori |
+| 4 | Griglia + variable font + forme |  | Due smartphone + laptop | Computer vision (AI) + sensori |
 
 ### Settimana 2
 
