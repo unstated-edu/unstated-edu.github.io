@@ -20,70 +20,30 @@ function unit(value) {
 	return map(value, -90, 90, 0, 1).toFixed(2);
 }
 
-// always the same grid
-var N = 4;
-
-// how far the lines travel, in % of the sheet
-var TRAVEL = 50;
-
-// 0.00 keeps the lines high, 1.00 keeps them low
-function tracks(unitValue, count) {
-	var top = TRAVEL * Number(unitValue);
-	var bottom = TRAVEL - top;
-	var list = top.toFixed(2) + "%";
-
-	for (var i = 0; i < count; i++) {
-		list += " 1fr";
-	}
-
-	list += " " + bottom.toFixed(2) + "%";
-	return list;
+// 0.00..1.00 becomes 1..8 lines
+function lines(value) {
+	return Math.round(map(value, 0, 1, 1, 8));
 }
 
-// build the grid once, then only move it
-function grid(kind) {
+// one cell per line: "rows" are horizontal, "cols" are vertical
+function bands(n, kind) {
 	var box = sheet.querySelector("." + kind);
-	if (box) return box;
-
-	box = document.createElement("div");
-	box.className = kind;
-	sheet.appendChild(box);
-
-	var top = document.createElement("span");
-	top.className = "pad";
-	box.appendChild(top);
-
-	// rows: four horizontal lines, one under the other
-	if (kind === "rows") {
-		box.style.gridTemplateColumns = "1fr";
-		for (var i = 0; i < N; i++) {
-			box.appendChild(document.createElement("span"));
-		}
+	if (!box) {
+		box = document.createElement("div");
+		box.className = kind;
+		sheet.appendChild(box);
 	}
 
-	// columns: four vertical lines, side by side, in one band
-	if (kind === "cols") {
-		box.style.gridTemplateColumns = "repeat(" + N + ", 1fr)";
-		for (var j = 0; j < N; j++) {
-			var line = document.createElement("span");
-			line.className = "line";
-			box.appendChild(line);
-		}
+	// add or remove cells until the count matches
+	while (box.children.length < n) {
+		box.appendChild(document.createElement("span"));
+	}
+	while (box.children.length > n) {
+		box.removeChild(box.lastChild);
 	}
 
-	var bottom = document.createElement("span");
-	bottom.className = "pad";
-	box.appendChild(bottom);
-
-	return box;
-}
-
-// the same lines slide up or down
-function move(unitValue, kind) {
-	var box = grid(kind);
-	var count = 1;
-	if (kind === "rows") count = N;
-	box.style.gridTemplateRows = tracks(unitValue, count);
+	// repeat(n, 1fr) in the stylesheet reads this number
+	box.style.setProperty("--n", n);
 }
 
 // senders read the vertical tilt and publish an array
@@ -94,11 +54,11 @@ if (role === "sender") {
 	function show(degrees) {
 		tiltEl.textContent = degrees;
 
-		// sender 1 moves only the rows
-		if (id === "1") move(unit(degrees), "rows");
+		// sender 1 adds only rows
+		if (id === "1") bands(lines(unit(degrees)), "rows");
 
-		// sender 2 moves only the columns
-		if (id === "2") move(unit(degrees), "cols");
+		// sender 2 adds only columns
+		if (id === "2") bands(lines(unit(degrees)), "cols");
 	}
 
 	show(0);
@@ -163,9 +123,9 @@ if (role === "receiver") {
 			bUnitEl.textContent = unit(b);
 		}
 
-		// sender 1 moves the rows, sender 2 moves the columns
-		if (a !== undefined) move(unit(a), "rows");
-		if (b !== undefined) move(unit(b), "cols");
+		// sender 1 is the rows, sender 2 is the columns
+		if (a !== undefined) bands(lines(unit(a)), "rows");
+		if (b !== undefined) bands(lines(unit(b)), "cols");
 	}
 
 	render();

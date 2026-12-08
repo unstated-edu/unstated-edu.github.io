@@ -75,22 +75,35 @@ body {
   position: absolute;
   inset: 0;
   display: grid;
-  /* the lines ease up or down when the tilt changes */
-  transition: grid-template-rows 0.35s ease;
 }
 
-/* the empty space above and below the columns spans the whole width */
-.cols .pad {
-  grid-column: 1 / -1;
+/* --n comes from the tilt, mapped to 1..8 */
+.rows {
+  grid-template-columns: 1fr;
+  grid-template-rows: repeat(var(--n, 1), 1fr);
+}
+
+.cols {
+  grid-template-rows: 1fr;
+  grid-template-columns: repeat(var(--n, 1), 1fr);
 }
 
 /* a row is a horizontal line, a column is a vertical line */
-.rows span:not(.pad) {
-  border-top: 1px solid #000;
+.rows span {
+  border-bottom: 1px solid #000;
 }
 
-.cols span.line {
-  border-left: 1px solid #000;
+.cols span {
+  border-right: 1px solid #000;
+}
+
+/* the last cell sits on the edge of the sheet, so it has no line */
+.rows span:last-child {
+  border-bottom: 0;
+}
+
+.cols span:last-child {
+  border-right: 0;
 }
 
 .width,
