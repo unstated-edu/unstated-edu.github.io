@@ -20,24 +20,27 @@ function unit(value) {
 	return map(value, -90, 90, 0, 1).toFixed(2);
 }
 
-// 0.00..1.00 becomes 1..8 lines
+// 0.10 is 1 line, 0.20 is 2 lines, 1.00 is 10
 function lines(value) {
-	return Math.round(map(value, 0, 1, 1, 8));
+	return Math.round(Number(value) * 10);
 }
 
 // one cell per line: "rows" are horizontal, "cols" are vertical
 function bands(n, kind) {
+	// if the box doesn't exist, create it
 	var box = sheet.querySelector("." + kind);
+	// if the box doesn't exist, create it
 	if (!box) {
 		box = document.createElement("div");
 		box.className = kind;
 		sheet.appendChild(box);
 	}
 
-	// add or remove cells until the count matches
+	// if the box has too few cells, add one
 	while (box.children.length < n) {
 		box.appendChild(document.createElement("span"));
 	}
+	// if the box has too many cells, remove the last one
 	while (box.children.length > n) {
 		box.removeChild(box.lastChild);
 	}
@@ -67,7 +70,9 @@ if (role === "sender") {
 		// beta: top of the phone toward your face (+), or toward the ground (-)
 		if (typeof e.beta !== "number") return;
 
+		// round to the nearest integer
 		var tilt = Math.round(e.beta);
+		// if the tilt is the same as the last tilt, do nothing
 		if (tilt === last) return;
 		last = tilt;
 

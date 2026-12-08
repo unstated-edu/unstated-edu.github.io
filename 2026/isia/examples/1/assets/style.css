@@ -77,7 +77,7 @@ body {
   display: grid;
 }
 
-/* --n comes from the tilt, mapped to 1..8 */
+/* --n comes from the tilt: 0.10 is 1 line, 1.00 is 10 */
 .rows {
   grid-template-columns: 1fr;
   grid-template-rows: repeat(var(--n, 1), 1fr);
@@ -90,11 +90,11 @@ body {
 
 /* a row is a horizontal line, a column is a vertical line */
 .rows span {
-  border-bottom: 1px solid #000;
+  border-bottom: 1px dashed #000;
 }
 
 .cols span {
-  border-right: 1px solid #000;
+  border-right: 1px dashed #000;
 }
 
 /* the last cell sits on the edge of the sheet, so it has no line */
