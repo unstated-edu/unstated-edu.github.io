@@ -7,45 +7,42 @@ var role = document.body.getAttribute("data-role");
 var id = document.body.getAttribute("data-id");
 var sheet = document.getElementById("sheet");
 
-// map any sensor value into another range, then keep it inside that range
-function map(value, inMin, inMax, outMin, outMax) {
-	var t = (Number(value) - inMin) / (inMax - inMin);
-	if (t < 0) t = 0;
-	if (t > 1) t = 1;
-	return outMin + t * (outMax - outMin);
+function round5(n) {
+	return Math.round(n * 100000) / 100000;
 }
 
-// latitude -90..90 becomes 0.00..1.00
-function unit(value) {
-	return map(value, -90, 90, 0, 1).toFixed(2);
-}
-
-// senders read the GPS latitude and publish an array
+// senders read latitude and longitude and publish an array
 if (role === "sender") {
 	var latEl = document.getElementById("lat");
+	var lonEl = document.getElementById("lon");
 	var last = null;
 
-	function show(lat) {
+	function show(lat, lon) {
 		latEl.textContent = lat;
-		sheet.textContent = lat;
+		lonEl.textContent = lon;
+		sheet.innerHTML = lat + "<br>" + lon;
 	}
 
-	show(0);
+	show("—", "—");
 
 	function onGps(pos) {
-		var lat = Math.round(pos.coords.latitude * 100000) / 100000;
-		if (lat === last) return;
-		last = lat;
+		var lat = round5(pos.coords.latitude);
+		var lon = round5(pos.coords.longitude);
+		var key = lat + "," + lon;
+		if (key === last) return;
+		last = key;
 
-		// [who, latitude]
-		var data = [id, lat];
+		// [who, latitude, longitude]
+		var data = [id, lat, lon];
 
 		channel.publish("data", data);
-		show(lat);
+		show(lat, lon);
 	}
 
 	if (navigator.geolocation) {
-		navigator.geolocation.watchPosition(onGps);
+		navigator.geolocation.watchPosition(onGps, function () {}, {
+			enableHighAccuracy: true,
+		});
 	}
 }
 
@@ -53,29 +50,31 @@ if (role === "sender") {
 if (role === "receiver") {
 	var all = [[], []];
 
-	var aEl = document.getElementById("a");
-	var bEl = document.getElementById("b");
-	var aUnitEl = document.getElementById("a-unit");
-	var bUnitEl = document.getElementById("b-unit");
+	var aLatEl = document.getElementById("a-lat");
+	var aLonEl = document.getElementById("a-lon");
+	var bLatEl = document.getElementById("b-lat");
+	var bLonEl = document.getElementById("b-lon");
 
 	function render() {
-		var a = all[0][1];
-		var b = all[1][1];
+		var aLat = all[0][1];
+		var aLon = all[0][2];
+		var bLat = all[1][1];
+		var bLon = all[1][2];
 
-		if (a !== undefined) {
-			aEl.textContent = a;
-			aUnitEl.textContent = unit(a);
+		var lines = [];
+
+		if (aLat !== undefined && aLon !== undefined) {
+			aLatEl.textContent = aLat;
+			aLonEl.textContent = aLon;
+			lines.push(aLat + "<br>" + aLon);
 		}
-		if (b !== undefined) {
-			bEl.textContent = b;
-			bUnitEl.textContent = unit(b);
+		if (bLat !== undefined && bLon !== undefined) {
+			bLatEl.textContent = bLat;
+			bLonEl.textContent = bLon;
+			lines.push(bLat + "<br>" + bLon);
 		}
 
-		// the rectangle shows the values mapped to 0..1
-		var numbers = [];
-		if (a !== undefined) numbers.push(unit(a));
-		if (b !== undefined) numbers.push(unit(b));
-		sheet.innerHTML = numbers.join("<br>");
+		sheet.innerHTML = lines.join("<br><br>");
 	}
 
 	render();
