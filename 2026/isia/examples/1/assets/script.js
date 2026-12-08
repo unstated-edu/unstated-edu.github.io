@@ -20,18 +20,70 @@ function unit(value) {
 	return map(value, -90, 90, 0, 1).toFixed(2);
 }
 
-// 0.00..1.00 becomes 1..8 lines
-function lines(value) {
-	return Math.round(map(value, 0, 1, 1, 8));
+// always the same grid
+var N = 4;
+
+// how far the lines travel, in % of the sheet
+var TRAVEL = 50;
+
+// 0.00 keeps the lines high, 1.00 keeps them low
+function tracks(unitValue, count) {
+	var top = TRAVEL * Number(unitValue);
+	var bottom = TRAVEL - top;
+	var list = top.toFixed(2) + "%";
+
+	for (var i = 0; i < count; i++) {
+		list += " 1fr";
+	}
+
+	list += " " + bottom.toFixed(2) + "%";
+	return list;
 }
 
-// one band per line: "rows" are horizontal, "cols" are vertical
-function bands(n, kind) {
-	var html = "";
-	for (var i = 0; i < n; i++) {
-		html += "<span></span>";
+// build the grid once, then only move it
+function grid(kind) {
+	var box = sheet.querySelector("." + kind);
+	if (box) return box;
+
+	box = document.createElement("div");
+	box.className = kind;
+	sheet.appendChild(box);
+
+	var top = document.createElement("span");
+	top.className = "pad";
+	box.appendChild(top);
+
+	// rows: four horizontal lines, one under the other
+	if (kind === "rows") {
+		box.style.gridTemplateColumns = "1fr";
+		for (var i = 0; i < N; i++) {
+			box.appendChild(document.createElement("span"));
+		}
 	}
-	return '<div class="' + kind + '">' + html + "</div>";
+
+	// columns: four vertical lines, side by side, in one band
+	if (kind === "cols") {
+		box.style.gridTemplateColumns = "repeat(" + N + ", 1fr)";
+		for (var j = 0; j < N; j++) {
+			var line = document.createElement("span");
+			line.className = "line";
+			box.appendChild(line);
+		}
+	}
+
+	var bottom = document.createElement("span");
+	bottom.className = "pad";
+	box.appendChild(bottom);
+
+	return box;
+}
+
+// the same lines slide up or down
+function move(unitValue, kind) {
+	var box = grid(kind);
+	var count = 1;
+	if (kind === "rows") count = N;
+	box.style.gridTemplateRows = tracks(unitValue, count);
 }
 
 // senders read the vertical tilt and publish an array
@@ -42,15 +94,11 @@ if (role === "sender") {
 	function show(degrees) {
 		tiltEl.textContent = degrees;
 
-		// sender 1 sees only the rows
-		if (id === "1") {
-			sheet.innerHTML = bands(lines(unit(degrees)), "rows");
-		}
+		// sender 1 moves only the rows
+		if (id === "1") move(unit(degrees), "rows");
 
-		// sender 2 sees only the columns
-		if (id === "2") {
-			sheet.innerHTML = bands(lines(unit(degrees)), "cols");
-		}
+		// sender 2 moves only the columns
+		if (id === "2") move(unit(degrees), "cols");
 	}
 
 	show(0);
@@ -115,11 +163,9 @@ if (role === "receiver") {
 			bUnitEl.textContent = unit(b);
 		}
 
-		// sender 1 is the rows, sender 2 is the columns
-		var html = "";
-		if (a !== undefined) html += bands(lines(unit(a)), "rows");
-		if (b !== undefined) html += bands(lines(unit(b)), "cols");
-		sheet.innerHTML = html;
+		// sender 1 moves the rows, sender 2 moves the columns
+		if (a !== undefined) move(unit(a), "rows");
+		if (b !== undefined) move(unit(b), "cols");
 	}
 
 	render();

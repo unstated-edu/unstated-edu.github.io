@@ -66,45 +66,31 @@ body {
   height: 100%;
   background: #fff;
   position: relative;
+  overflow: hidden;
 }
 
-/* rows and columns fill the sheet and sit on top of each other */
+/* two grids on the same sheet: rows, and columns on top */
 .rows,
 .cols {
   position: absolute;
   inset: 0;
-  display: flex;
+  display: grid;
+  /* the lines ease up or down when the tilt changes */
+  transition: grid-template-rows 0.35s ease;
 }
 
-.rows {
-  flex-direction: column;
-}
-
-.cols {
-  flex-direction: row;
-}
-
-.rows span,
-.cols span {
-  flex: 1;
+/* the empty space above and below the columns spans the whole width */
+.cols .pad {
+  grid-column: 1 / -1;
 }
 
 /* a row is a horizontal line, a column is a vertical line */
-.rows span {
-  border-bottom: 1px solid #000;
+.rows span:not(.pad) {
+  border-top: 1px solid #000;
 }
 
-.cols span {
-  border-right: 1px solid #000;
-}
-
-/* the last band sits on the edge of the sheet, so it has no line */
-.rows span:last-child {
-  border-bottom: 0;
-}
-
-.cols span:last-child {
-  border-right: 0;
+.cols span.line {
+  border-left: 1px solid #000;
 }
 
 .width,
