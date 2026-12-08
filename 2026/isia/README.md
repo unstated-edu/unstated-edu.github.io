@@ -38,11 +38,11 @@ Due settimane, due fasi.
 
 Ogni giorno lavorerete all'interno dello stesso framework, ma su un tema diverso e con regole diverse.
 
-| Giorno | Tema | Operazione | Dispositivi | Input |
-| --- | --- | --- | --- | --- |
-| 1 | Griglia | Somma (A + B) | Due smartphone + laptop | Sensori |
-| 2 | Variable font | Sottrazione (A − B) | Due smartphone + laptop | Computer vision (AI) |
-| 3 | Forme | Moltiplicazione (A × B) | Due smartphone + laptop | Computer vision (AI) + sensori |
+| Giorno | Tema |  Dispositivi | Input |
+| --- | --- | --- | --- |
+| 1 | Griglia |  Due smartphone + laptop | Sensori |
+| 2 | Variable font |  Due smartphone + laptop | Computer vision (AI) |
+| 3 | Forme | Due smartphone + laptop | Computer vision (AI) + sensori |
 | 4 | Griglia + variable font + forme |  | Due smartphone + laptop | Computer vision (AI) + sensori |
 
 ### Settimana 2
