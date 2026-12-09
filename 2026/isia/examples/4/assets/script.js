@@ -22,7 +22,7 @@ function unit(value) {
 
 // letters the glyph cycles through each time the mic crosses the threshold
 var LETTERS = "abcdefghijklmnopqrstuvwxyz";
-var THRESHOLD = 40; // mic level 0..100 that triggers a new letter
+var THRESHOLD = 30; // mic level 0..100 (0.5) that triggers a new letter
 var COOLDOWN = 400; // ms before another change is allowed
 
 var glyph = sheet.querySelector(".glyph");
@@ -96,22 +96,22 @@ if (role === "sender" && id === "2") {
 					sum += v * v;
 				}
 				// root mean square, boosted so normal speech reaches ~40
-				var level = Math.round(map(Math.sqrt(sum / buf.length), 0, 0.3, 0, 100));
+				var level = Math.round(map(Math.sqrt(sum / buf.length), 0, 0.3, 0, 10)) * 10;
 				var now = Date.now();
 
 				// rising edge over the threshold = next letter
-				if (level >= THRESHOLD && !above && now - lastChange > COOLDOWN) {
+				if (level > THRESHOLD && !above && now - lastChange > COOLDOWN) {
 					index = (index + 1) % LETTERS.length;
 					lastChange = now;
 					setLetter(index);
 					channel.publish("data", [id, level, index]);
 					lastLevel = level;
 				}
-				above = level >= THRESHOLD;
+				above = level > THRESHOLD;
 
 				if (level !== lastLevel) {
 					lastLevel = level;
-					levelEl.textContent = level;
+					levelEl.textContent = (level / 100).toFixed(1);
 					// keep the receiver's level readout alive
 					channel.publish("data", [id, level, index]);
 				}
@@ -146,7 +146,7 @@ if (role === "receiver") {
 		}
 		if (b !== undefined) {
 			bEl.textContent = b;
-			bUnitEl.textContent = "mic";
+			bUnitEl.textContent = (Number(b) / 100).toFixed(1);
 			if (all[1][2] !== undefined) setLetter(all[1][2]);
 		}
 	}
