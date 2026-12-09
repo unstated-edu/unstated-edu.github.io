@@ -1,13 +1,27 @@
-// one channel for both senders and the receiver
+// =============================================================================
+// Esempio ISIA: due telefoni (mittenti) inclinati controllano righe e colonne
+// di una griglia su un terzo schermo (ricevitore), via messaggi in tempo reale Ably.
+// =============================================================================
+
+// Chiave API e client Ably: canale condiviso tra tutte le pagine dell'esempio
 var API_KEY = "biplaQ.iovzWA:ffx3oR9mKYBjDAfLiHlVJ4KWacO_9mEU6KOocxicrKY";
 var client = new Ably.Realtime(API_KEY);
 var channel = client.channels.get("isia-examples-1");
 
+// Attributi sul <body> di ogni HTML: ruolo ("sender" / "receiver") e id mittente ("1" / "2")
 var role = document.body.getAttribute("data-role");
 var id = document.body.getAttribute("data-id");
+// Elemento centrale della griglia visiva (il "foglio")
 var sheet = document.getElementById("sheet");
 
-// map any sensor value into another range, then keep it inside that range
+// -----------------------------------------------------------------------------
+// Funzioni di utilità per convertire l'inclinazione in valori per la griglia
+// -----------------------------------------------------------------------------
+
+/**
+ * map — Riporta un valore da un intervallo di ingresso a uno di uscita, poi lo limita.
+ * Esempio: da gradi -90…90 a numero 0…1.
+ */
 function map(value, inMin, inMax, outMin, outMax) {
 	var t = (Number(value) - inMin) / (inMax - inMin);
 	if (t < 0) t = 0;
@@ -15,76 +29,88 @@ function map(value, inMin, inMax, outMin, outMax) {
 	return outMin + t * (outMax - outMin);
 }
 
-// -90 ground .. 90 face becomes 0.00..1.00
+/**
+ * unit — Trasforma l'inclinazione in gradi (circa da -90 a +90) in un decimale 0.00…1.00.
+ * -90 ≈ terra, +90 ≈ verso il viso.
+ */
 function unit(value) {
 	return map(value, -90, 90, 0, 1).toFixed(2);
 }
 
-// 0.10 is 1 line, 0.20 is 2 lines, 1.00 is 10
+/**
+ * lines — Da un valore unitario (0…1) ottiene quante linee mostrare (0…10).
+ * 0.10 → 1 riga/colonna, 1.00 → 10.
+ */
 function lines(value) {
 	return Math.round(Number(value) * 10);
 }
 
-// one cell per line: "rows" are horizontal, "cols" are vertical
+/**
+ * bands — Crea o aggiorna le celle visive nella griglia.
+ * @param n — numero di linee (righe o colonne)
+ * @param kind — classe CSS: "rows" (orizzontali) o "cols" (verticali)
+ * Aggiunge/rimuove <span> figli e imposta la variabile CSS --n per il layout.
+ */
 function bands(n, kind) {
-	// if the box doesn't exist, create it
 	var box = sheet.querySelector("." + kind);
-	// if the box doesn't exist, create it
 	if (!box) {
 		box = document.createElement("div");
 		box.className = kind;
 		sheet.appendChild(box);
 	}
 
-	// if the box has too few cells, add one
 	while (box.children.length < n) {
 		box.appendChild(document.createElement("span"));
 	}
-	// if the box has too many cells, remove the last one
 	while (box.children.length > n) {
 		box.removeChild(box.lastChild);
 	}
 
-	// repeat(n, 1fr) in the stylesheet reads this number
 	box.style.setProperty("--n", n);
 }
 
-// senders read the vertical tilt and publish an array
+// =============================================================================
+// MITTENTE (sender-1.html / sender-2.html)
+// Legge l'inclinazione del telefono e pubblica [id, gradi] sul canale Ably.
+// =============================================================================
 if (role === "sender") {
 	var tiltEl = document.getElementById("tilt");
-	var last = null;
+	var last = null; // ultimo angolo inviato, per evitare messaggi duplicati
 
+	/** show — Aggiorna il numero a schermo e, in anteprima locale, le bande della griglia */
 	function show(degrees) {
 		tiltEl.textContent = degrees;
 
-		// sender 1 adds only rows
+		// Mittente 1 controlla solo le righe orizzontali
 		if (id === "1") bands(lines(unit(degrees)), "rows");
 
-		// sender 2 adds only columns
+		// Mittente 2 controlla solo le colonne verticali
 		if (id === "2") bands(lines(unit(degrees)), "cols");
 	}
 
 	show(0);
 
+	/** onTilt — Gestore dell'evento deviceorientation (sensore di inclinazione) */
 	function onTilt(e) {
-		// beta: top of the phone toward your face (+), or toward the ground (-)
+		// beta: inclinazione avanti/indietro (verso il viso +, verso terra -)
 		if (typeof e.beta !== "number") return;
 
-		// round to the nearest integer
 		var tilt = Math.round(e.beta);
-		// if the tilt is the same as the last tilt, do nothing
 		if (tilt === last) return;
 		last = tilt;
 
-		// [who, degrees]
+		// Payload inviato al ricevitore: [chi (1 o 2), gradi]
 		var data = [id, tilt];
 
 		channel.publish("data", data);
 		show(tilt);
 	}
 
+	/**
+	 * startTilt — Attiva l'ascolto del sensore.
+	 * Su iOS serve prima il permesso utente (spesso dopo un tap).
+	 */
 	function startTilt() {
-		// iOS needs a tap before it allows the sensor
 		if (typeof DeviceOrientationEvent !== "undefined" &&
 			typeof DeviceOrientationEvent.requestPermission === "function") {
 			DeviceOrientationEvent.requestPermission().then(function (state) {
@@ -98,6 +124,7 @@ if (role === "sender") {
 		window.addEventListener("deviceorientation", onTilt);
 	}
 
+	// iOS: avvia il sensore al primo click; altri browser: subito
 	if (typeof DeviceOrientationEvent !== "undefined" &&
 		typeof DeviceOrientationEvent.requestPermission === "function") {
 		document.addEventListener("click", startTilt, { once: true });
@@ -106,8 +133,13 @@ if (role === "sender") {
 	}
 }
 
-// receiver keeps the latest array from each sender inside one array
+// =============================================================================
+// RICEVITORE (receiver.html)
+// Riceve i messaggi da entrambi i mittenti e aggiorna numeri + griglia combinata.
+// =============================================================================
 if (role === "receiver") {
+	// all[0] = ultimo messaggio del mittente 1, all[1] = mittente 2
+	// Ogni elemento è un array [id, gradi]
 	var all = [[], []];
 
 	var aEl = document.getElementById("a");
@@ -115,6 +147,7 @@ if (role === "receiver") {
 	var aUnitEl = document.getElementById("a-unit");
 	var bUnitEl = document.getElementById("b-unit");
 
+	/** render — Scrive gradi e valori unitari in pagina e ridisegna righe + colonne */
 	function render() {
 		var a = all[0][1];
 		var b = all[1][1];
@@ -128,19 +161,18 @@ if (role === "receiver") {
 			bUnitEl.textContent = unit(b);
 		}
 
-		// sender 1 is the rows, sender 2 is the columns
 		if (a !== undefined) bands(lines(unit(a)), "rows");
 		if (b !== undefined) bands(lines(unit(b)), "cols");
 	}
 
 	render();
 
+	// Sottoscrizione Ably: ogni messaggio "data" aggiorna lo slot del mittente corretto
 	channel.subscribe("data", function (msg) {
 		var data = msg.data;
 		if (!Array.isArray(data)) return;
 
-		// "1" goes in index 0, "2" goes in index 1
-		var index = Number(data[0]) - 1;
+		var index = Number(data[0]) - 1; // "1" → 0, "2" → 1
 		if (index !== 0 && index !== 1) return;
 
 		all[index] = data;
@@ -148,24 +180,24 @@ if (role === "receiver") {
 	});
 }
 
-// width above the sheet, height on the right
+// =============================================================================
+// Comune a tutte le pagine: dimensioni del foglio e comportamento touch
+// =============================================================================
+
 var widthEl = document.getElementById("width");
 var heightEl = document.getElementById("height");
 
-// show the width and height of the sheet
+/** showSize — Mostra larghezza (sopra) e altezza (a destra) del rettangolo #sheet in pixel */
 function showSize() {
 	var box = sheet.getBoundingClientRect();
 	widthEl.textContent = Math.round(box.width) + "px";
 	heightEl.textContent = Math.round(box.height) + "px";
 }
 
-// show the size of the sheet when the page loads
 showSize();
-
-// show the size of the sheet when the window is resized
 window.addEventListener("resize", showSize);
 
-// block pinch-zoom and text selection on touch
+// Evita zoom con pinch e selezione del testo su touch (esperienza più “app”)
 document.addEventListener("gesturestart", function (e) {
 	e.preventDefault();
 });
