@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <link href="src/style.css" rel="stylesheet" />
+  </head>
+  <body>
+    <div style="position: fixed; padding: 0px 5px; top: 0px; left: 0px; font-family: 'Courier New', Courier, monospace; font-size:11px;">
+      <p>Face detection: <br/>Check if there are at least two people, one happy and one neutral.</p>
+    </div>
+    <div class="toggle-container">
+      <div class="toggle-button-demo">
+        <input class="toggle toggle-ios" id="toggle1" type="checkbox" />
+        <label class="toggle-btn" for="toggle1"></label>
+      </div>
+    </div>
+    <audio id="sound" controls>
+      <source src="src/sound/blaze.mp3" type="video/mp4">
+    </audio>
+    <div id="container"></div>
+    <video id="video" width="720" height="560" autoplay muted></video>
+  </body>
+  <script src="https://cdn.jsdelivr.net/npm/handtrackjs/dist/handtrack.min.js"></script>
+  <script src="src/face-api.min.js"></script>
+  <script src="src/init-face-api.js"></script>
+  <script src="src/app.js"></script>
+</html>
