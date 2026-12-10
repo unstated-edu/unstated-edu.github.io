@@ -1,13 +1,22 @@
-// sender 1: the tilt of the phone changes the weight of the letter
+// sender 1: l'inclinazione del telefono cambia lo spessore della lettera
 
+// prova a cambiare questi numeri
+var MIN_WEIGHT = 100; // sottile
+var MAX_WEIGHT = 900; // grassetto
+
+// dove scrivere lo spessore, nell'intestazione della pagina
 var weightEl = document.getElementById("weight");
 
-onTilt(function (tilt) {
-	// -90 .. 90 degrees becomes 100 .. 900
-	var weight = Math.round(map(tilt, -90, 90, 100, 900));
+// viene chiamata a ogni movimento del telefono; tilt sono i gradi
+function whenTilted(tilt) {
+	// i gradi vanno da -90 a 90, lo spessore da MIN_WEIGHT a MAX_WEIGHT
+	var weight = map(tilt, -90, 90, MIN_WEIGHT, MAX_WEIGHT);
+	weight = Math.round(weight); // numero intero
 
-	// the weight of the letter: 100 thin .. 900 bold
-	glyph.style.setProperty("--wght", weight);
-	weightEl.textContent = weight;
-	send({ weight: weight });
-});
+	weightEl.textContent = weight;                   // scrive il numero
+	glyph.style.setProperty("--wght", weight);  // cambia lo spessore della lettera
+	send({ weight: weight });                  // lo invia al receiver
+}
+
+// avvisami quando il telefono si inclina avanti o indietro
+onTilt(whenTilted);

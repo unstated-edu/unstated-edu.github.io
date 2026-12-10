@@ -1,3 +1,4 @@
+/* il font variabile Unica: due assi, wght (spessore) e ital (corsivo) */
 @font-face {
   font-family: "Unica Var";
   src: url("unica.woff2") format("woff2");
@@ -76,6 +77,7 @@ body {
   overflow: hidden;
 }
 
+/* la lettera al centro del foglio. --wght e --ital arrivano dai sensori */
 .glyph {
   position: absolute;
   inset: 0;

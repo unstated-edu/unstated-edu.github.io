@@ -3,17 +3,17 @@
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-		<title>Examples 4.0 / Letter + Mic: Receiver</title>
+		<title>Examples 2.0 / Lines: Receiver</title>
 		<link rel="stylesheet" href="assets/style.css" />
 	</head>
 	<body>
 		<header id="info">
-			<p class="title">Examples 4.0 / Letter + Mic: Receiver</p>
+			<p class="title">Examples 2.0 / Lines: Receiver</p>
 			<p>Name Surname, Name Surname</p>
 				<p>Dec 8, 2026</p>
 			<div class="data">
-				<p>Sender 1 (weight):<br /><span id="weight">500</span></p>
-				<p>Sender 2 (mic):<br /><span id="level">0.0</span></p>
+				<p>Sender 1 (horizontal line):<br /><span id="a">-</span></p>
+				<p>Sender 2 (vertical line):<br /><span id="b">-</span></p>
 			</div>
 		</header>
 
@@ -26,12 +26,14 @@
 				<p class="width" id="width"></p>
 				<p class="height" id="height"></p>
 				<div id="sheet">
-					<div class="glyph">a</div>
+					<div class="h"></div>
+					<div class="v"></div>
 				</div>
 			</div>
 		</div>
 
 		<script src="https://cdn.ably.com/lib/ably.min-2.js"></script>
+		<script src="assets/utils.js"></script>
 		<script src="assets/common.js"></script>
 		<script src="assets/receiver.js"></script>
 	</body>

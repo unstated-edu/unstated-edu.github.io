@@ -6,7 +6,7 @@
     <title>Examples 1.0 / Grid: Sender 2</title>
     <link rel="stylesheet" href="assets/style.css" />
   </head>
-  <body data-role="sender" data-id="2">
+  <body>
 		<header id="info">
       <p class="title">Examples 1.0 / Grid: Sender 2</p>
       <p >Name Surname, Name Surname</p>
@@ -24,11 +24,17 @@
         <span class="crop br"></span>
         <p class="width" id="width"></p>
         <p class="height" id="height"></p>
-        <div id="sheet"></div>
+        <div id="sheet">
+					<div class="rows"></div>
+					<div class="cols"></div>
+				</div>
       </div>
     </div>
 
     <script src="https://cdn.ably.com/lib/ably.min-2.js"></script>
-    <script src="assets/script.js"></script>
+		<script src="assets/utils.js"></script>
+		<script src="assets/common.js"></script>
+		<script src="assets/tilt.js"></script>
+		<script src="assets/sender-2.js"></script>
   </body>
 </html>

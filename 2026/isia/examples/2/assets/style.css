@@ -69,7 +69,7 @@ body {
   overflow: hidden;
 }
 
-/* two lines only: one horizontal, one vertical. --p is 0, 0.1, … 1 */
+/* solo due linee: una orizzontale e una verticale. --p vale 0, 0.1, … 1 */
 .h,
 .v {
   position: absolute;

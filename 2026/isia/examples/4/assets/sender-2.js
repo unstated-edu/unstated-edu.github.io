@@ -1,26 +1,35 @@
-// sender 2: the microphone changes the letter
+// sender 2: il microfono cambia la lettera
 
+// prova a cambiare questo numero: il volume (da 0 a 1) che cambia la lettera
+var THRESHOLD = 0.5;
+
+// dove scrivere il volume, nell'intestazione della pagina
 var levelEl = document.getElementById("level");
-var letter = "a";
-var loud = false;
-var lastLevel = -1;
 
-onMic(function (level) {
+var letter = "a";     // la lettera di adesso
+var loud = false;     // true se il volume è già sopra la soglia
+var lastLevel = -1;   // l'ultimo volume inviato
+
+// viene chiamata di continuo; level è il volume, da 0 a 1
+function whenSound(level) {
 	levelEl.textContent = level.toFixed(1);
 
-	// tell the receiver the volume, only when it changes
+	// invia il volume al receiver, solo quando cambia
 	if (level !== lastLevel) {
 		lastLevel = level;
 		send({ level: level });
 	}
 
-	// when the volume reaches 0.5, go to the next letter
-	if (level >= 0.5 && !loud) {
+	// quando il volume arriva a THRESHOLD, passa alla lettera dopo
+	if (level >= THRESHOLD && !loud) {
 		letter = nextLetter(letter);
 		glyph.textContent = letter;
 		send({ letter: letter });
 	}
 
-	// wait until it is quiet again before changing letter once more
-	loud = level >= 0.5;
-});
+	// per cambiare ancora lettera, il volume deve prima scendere sotto la soglia
+	loud = level >= THRESHOLD;
+}
+
+// avvisami quando il microfono sente un suono
+onMic(whenSound);

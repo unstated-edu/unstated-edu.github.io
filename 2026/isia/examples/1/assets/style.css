@@ -69,7 +69,7 @@ body {
   overflow: hidden;
 }
 
-/* two grids on the same sheet: rows, and columns on top */
+/* due griglie sullo stesso foglio: le righe, e sopra le colonne */
 .rows,
 .cols {
   position: absolute;
@@ -77,7 +77,7 @@ body {
   display: grid;
 }
 
-/* --n comes from the tilt: 0.10 is 1 line, 1.00 is 10 */
+/* --n arriva dall'inclinazione: 1 è una linea, 10 sono dieci linee */
 .rows {
   grid-template-columns: 1fr;
   grid-template-rows: repeat(var(--n, 1), 1fr);
@@ -88,7 +88,7 @@ body {
   grid-template-columns: repeat(var(--n, 1), 1fr);
 }
 
-/* a row is a horizontal line, a column is a vertical line */
+/* una riga è una linea orizzontale, una colonna è una linea verticale */
 .rows span {
   border-bottom: 1px dashed #000;
 }
@@ -97,7 +97,7 @@ body {
   border-right: 1px dashed #000;
 }
 
-/* the last cell sits on the edge of the sheet, so it has no line */
+/* l'ultima cella è sul bordo del foglio, quindi non ha la linea */
 .rows span:last-child {
   border-bottom: 0;
 }
