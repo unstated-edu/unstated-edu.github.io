@@ -1,0 +1,155 @@
+/* il font variabile Unica: l'asse wght è lo spessore, da 100 a 900 */
+@font-face {
+  font-family: "Unica Var";
+  src: url("unica.woff2") format("woff2");
+  font-weight: 1 1000;
+  font-style: normal;
+}
+
+* {
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 11px;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #dddddd;
+  color: #6d6d6d;
+  touch-action: none;
+}
+
+.title {
+  font-weight: bold;
+}
+
+#info {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  margin: 0;
+  line-height: 14px;
+}
+
+#info p {
+  margin: 0;
+}
+
+.stage {
+  min-height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.frame {
+  position: relative;
+  height: min(60vh, calc((100vw - 80px) * 10 / 7));
+  max-height: 60vh;
+  aspect-ratio: 7 / 10;
+}
+
+@media (max-width: 768px) {
+  .frame {
+    width: min(70vw, calc(60vh * 7 / 10));
+    max-width: 70vw;
+    height: auto;
+  }
+}
+
+#sheet {
+  width: 100%;
+  height: 100%;
+  background: #000;
+  position: relative;
+  overflow: hidden;
+}
+
+/* il foglio diventa un "contenitore": così cqw e cqh si misurano sul foglio */
+#sheet {
+  container-type: size;
+}
+
+/* la griglia: 6 colonne, 5 righe (30 celle: lettere e numeri) */
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  height: 100%;
+}
+
+.cell {
+  width: calc(100% / 6);
+  height: 20%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  /* il bordo bianco: solo a destra e in basso, così tra due celle c'è una linea sola */
+  border-right: 1px solid #fff;
+  border-bottom: 1px solid #fff;
+}
+
+/* la lettera dentro la cella */
+.glyph {
+  color: #fff;
+  font-size: 2vw; /* 12% della larghezza del foglio */
+  line-height: 1;
+  font-family: "Unica Var", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-variation-settings: "wght" 100;
+
+  /* nome, durata, andamento, ripetizione infinita, avanti e indietro */
+  animation: weight 1s ease-in-out infinite alternate;
+
+  /* l'onda: ogni lettera parte un po' prima della precedente.
+     --i è il numero della lettera (A = 0, B = 1 ...), 0.1s è il ritardo tra una e l'altra */
+  animation-delay: calc(var(--i) * -0.3s);
+}
+
+/* a 0% la lettera è sottile, al 100% è grassetto; poi torna indietro da sola */
+@keyframes weight {
+  from { font-variation-settings: "wght" 100; }
+  to   { font-variation-settings: "wght" 900; }
+}
+
+/* gli angoli del foglio */
+
+.crop {
+	position: absolute;
+	width: 14px;
+	height: 14px;
+	pointer-events: none;
+}
+
+.tl {
+	left: 0;
+	top: -18px;
+	border-right: 1px solid #8a8a8a;
+	border-bottom: 1px solid #8a8a8a;
+	transform: translateX(-100%);
+}
+
+.tr {
+	right: 0;
+	top: -18px;
+	border-left: 1px solid #8a8a8a;
+	border-bottom: 1px solid #8a8a8a;
+	transform: translateX(100%);
+}
+
+.bl {
+	left: 0;
+	bottom: -18px;
+	border-right: 1px solid #8a8a8a;
+	border-top: 1px solid #8a8a8a;
+	transform: translateX(-100%);
+}
+
+.br {
+	right: 0;
+	bottom: -18px;
+	border-left: 1px solid #8a8a8a;
+	border-top: 1px solid #8a8a8a;
+	transform: translateX(100%);
+}
