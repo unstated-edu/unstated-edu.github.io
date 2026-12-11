@@ -12,9 +12,10 @@ function distance(a, b) {
   return Math.hypot(a.x - b.x, a.y - b.y);
 }
 
-// trasforma un numero da un intervallo (a, b) a un altro (c, d)
+// trasforma un numero da un intervallo (a, b) a un altro (c, d), restando dentro c-d
 function map(value, a, b, c, d) {
-  return c + ((value - a) / (b - a)) * (d - c);
+  const t = Math.min(Math.max((value - a) / (b - a), 0), 1);
+  return c + t * (d - c);
 }
 
 // disegna tutti i punti del viso e la linea verde tra le labbra
@@ -22,7 +23,7 @@ function drawFace(points) {
   ctx.fillStyle = "red";
   for (const p of points) {
     ctx.beginPath();
-    ctx.arc(p.x, p.y, 1, 0, Math.PI * 2);
+    ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
     ctx.fill();
   }
 
@@ -51,8 +52,7 @@ async function detect() {
     const open = distance(points[13], points[14]) / faceSize;
 
     // open va da 0 (bocca chiusa) a 0.15 (bocca ben aperta), il weight da 100 a 900
-    let weight = map(open, 0, 0.15, 100, 900);
-    weight = Math.min(Math.max(weight, 100), 900); // lo teniamo tra 100 e 900
+    const weight = map(open, 0, 0.15, 100, 900);
     glyph.style.fontVariationSettings = `"ital" 0, "wdth" 0, "wght" ${weight}`;
     weightEl.textContent = "Weight: " + Math.round(weight) + " (" + open.toFixed(2) + ")";
 

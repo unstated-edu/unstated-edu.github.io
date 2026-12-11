@@ -8,11 +8,16 @@ let detector;
 
 // disegna tutti i punti del viso in rosso e la punta del naso in verde
 function drawFace(points) {
-  ctx.fillStyle = "red";
-  for (const p of points) {
+  
+  for (const [i, p] of points.entries()) {
+    ctx.fillStyle = "red";
     ctx.beginPath();
     ctx.arc(p.x, p.y, 1, 0, Math.PI * 2);
     ctx.fill();
+    ctx.fillStyle = "white";
+    ctx.font = "10px Helvetica";
+    ctx.fillText(i, p.x + 5, p.y - 5);
+
   }
 
   ctx.fillStyle = "lime";

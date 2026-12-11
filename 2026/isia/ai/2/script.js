@@ -28,9 +28,10 @@ function distance(a, b) {
   return Math.hypot(a.x - b.x, a.y - b.y);
 }
 
-// trasforma un numero da un intervallo (a, b) a un altro (c, d)
+// trasforma un numero da un intervallo (a, b) a un altro (c, d), restando dentro c-d
 function map(value, a, b, c, d) {
-  return c + ((value - a) / (b - a)) * (d - c);
+  const t = Math.min(Math.max((value - a) / (b - a), 0), 1);
+  return c + t * (d - c);
 }
 
 // disegna la mano: linee bianche, punti rossi, numeri verdi, linea verde pollice-indice
@@ -87,18 +88,16 @@ async function detect() {
     // quanto sono aperti pollice (4) e indice (8), diviso la grandezza della mano
     const open = distance(points[4], points[8]) / handSize;
 
-    if (hand.handedness === WEIGHT_HAND) {
+    if (hand.handedness === "Right") {
       // open va da 0.15 (chiuse) a 1.2 (aperte), il weight da 100 a 900
-      let weight = map(open, 0.15, 1.2, 100, 900);
-      weight = Math.min(Math.max(weight, 100), 900); // lo teniamo tra 100 e 900
+      const weight = map(open, 0.15, 1.2, 100, 900);
       glyph.style.fontVariationSettings = `"ital" 0, "wdth" 0, "wght" ${weight}`;
       weightEl.textContent = "Weight: " + Math.round(weight) + " (" + open.toFixed(2) + ")";
     }
 
-    if (hand.handedness === LETTER_HAND) {
+    if (hand.handedness === "Left") {
       // open va da 0.15 (chiuse) a 1.2 (aperte), la posizione nell'alfabeto da 0 a 25
-      let position = Math.round(map(open, 0.15, 1.2, 0, 25));
-      position = Math.min(Math.max(position, 0), 25); // la teniamo tra 0 e 25
+      const position = Math.round(map(open, 0.15, 1.2, 0, 25));
       glyph.textContent = LETTERS[position];
       letterEl.textContent = "Letter: " + LETTERS[position] + " (" + open.toFixed(2) + ")";
     }

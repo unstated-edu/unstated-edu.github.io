@@ -7,9 +7,10 @@ const weightEl = document.getElementById("weightValue");
 
 let detector;
 
-// trasforma un numero da un intervallo (a, b) a un altro (c, d)
+// trasforma un numero da un intervallo (a, b) a un altro (c, d), restando dentro c-d
 function map(value, a, b, c, d) {
-  return c + ((value - a) / (b - a)) * (d - c);
+  const t = Math.min(Math.max((value - a) / (b - a), 0), 1);
+  return c + t * (d - c);
 }
 
 // disegna tutti i punti del viso in rosso e la punta del naso in verde
@@ -43,9 +44,7 @@ async function detect() {
 
     // da 0 (a sinistra) a 1 (a destra) nel video; il video è specchiato,
     // quindi giriamo il valore per far coincidere sinistra e destra con quelle che vedi
-    let position = 1 - nose.x / canvas.width;
-    // posizione va da 0 a 1, quindi possiamo usarla direttamente come valore italic
-    position = Math.min(Math.max(position, 0), 1);
+    const position = map(nose.x, 0, canvas.width, 1, 0);
 
     // la vicinanza: distanza tra gli occhi (33 e 263) e la punta del naso (1),
     // divisa per l'altezza del video. più il viso è vicino alla camera, più è grande
@@ -58,8 +57,7 @@ async function detect() {
     const faceSize = ((leftDistance) / 2) / canvas.height;
 
     // faceSize va da 0.07 (lontano) a 0.22 (vicino), il weight da 100 (sottile) a 900 (bold)
-    let weight = map(faceSize, 0.07, 0.22, 100, 900);
-    weight = Math.min(Math.max(weight, 100), 900); // lo teniamo tra 100 e 900
+    const weight = map(faceSize, 0.07, 0.22, 100, 900);
 
     // l'asse ital va da 0 (dritto) a 1 (inclinato)
     glyph.style.fontVariationSettings = `"ital" ${position}, "wdth" 0, "wght" ${weight}`;

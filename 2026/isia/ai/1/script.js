@@ -1,25 +1,31 @@
+// script per rilevare la distanza tra pollice e indice e applicarla a un glifo
+
+//video e canvas per il rilevamento della mano
 const video = document.getElementById("webcam");
 const valueEl = document.getElementById("value");
 const canvas = document.getElementById("overlay");
 const ctx = canvas.getContext("2d");
+
+// elemento del glifo da modificare in base alla distanza tra pollice e indice
 const glyph = document.querySelector(".glyph");
 
+// variabile per memorizzare lo stato corrente della distanza tra pollice e indice
 let detector = null;
+// stato corrente della distanza tra pollice e indice
 let amount = 0; // 0 = pollice e indice chiusi, 1 = aperti
 
-// mappa un valore da un intervallo a un altro
+// mappa un valore da un intervallo a un altro (il risultato resta dentro c-d)
 function map(v, a, b, c, d) {
-  return c + ((v - a) / (b - a)) * (d - c);
+  const t = Math.min(Math.max((v - a) / (b - a), 0), 1);
+  return c + t * (d - c);
 }
 
+// calcola la distanza tra due punti
 function dist(p, q) {
   return Math.hypot(p.x - q.x, p.y - q.y);
 }
 
-function applyGlyph() {
-  const wght = map(amount, 0, 1, 100, 900);
-  glyph.style.fontVariationSettings = `"ital" 0, "wdth" 0, "wght" ${wght}`;
-}
+
 
 // le ossa del dito: coppie di punti da collegare
 const BONES = [
@@ -66,11 +72,19 @@ function drawHand(k) {
   ctx.stroke();
 }
 
+// rileva la mano e aggiorna lo stato della distanza tra pollice e indice
 async function detect() {
+
+  // stima le mani presenti nel video
   const hands = await detector.estimateHands(video, { flipHorizontal: false });
 
+  // se ci sono mani rilevate
   if (hands.length > 0) {
+
+    // prendo la prima mano rilevata
     const k = hands[0].keypoints;
+
+    // punti chiave della mano: pollice, indice, polso e base del medio
     const thumbTip = k[4];
     const indexTip = k[8];
     const wrist = k[0];
@@ -79,18 +93,17 @@ async function detect() {
     // distanza tra pollice e indice, divisa per la grandezza della mano:
     // così il valore non cambia se la mano è vicina o lontana dalla camera
     const handSize = dist(wrist, middleBase);
+    // distanza normalizzata tra pollice e indice
     const distance = dist(thumbTip, indexTip) / handSize;
 
     // da distanza (0.15 - 1.2) a un numero tra 0 e 1
-    let goal = map(distance, 0.15, 1.2, 0, 1);
-    goal = Math.min(Math.max(goal, 0), 1);
-
-    // ci avviciniamo un po' alla volta al valore finale, per un movimento morbido
-    amount = amount + (goal - amount) * 0.25;
+    amount = map(distance, 0.15, 1.2, 0, 1);
 
     // applico la variazione del glifo basata sulla distanza tra pollice e indice
     applyGlyph();
+
     drawHand(k);
+
     valueEl.textContent = "Distance: " + distance.toFixed(2);
   } else {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -99,6 +112,11 @@ async function detect() {
   requestAnimationFrame(detect);
 }
 
+// applica la variazione del glifo basata sulla distanza tra pollice e indice
+function applyGlyph() {
+  const wght = map(amount, 0, 1, 100, 900);
+  glyph.style.fontVariationSettings = `"ital" 0, "wdth" 0, "wght" ${wght}`;
+}
 
 // inizializzazione del video e del canvas, e avvio del rilevamento della mano
 async function init() {
